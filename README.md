@@ -25,3 +25,11 @@ No interval representation or geometric ordering is supplied. The parity result 
 The proofs, programs and text were produced with heavy use of AI systems. Two independent AI reviews re-derived the proofs. The first also revised the text, and the second edited only this file and the citation metadata. No human expert or journal has reviewed this work.
 
 The code is under MIT and the text under CC BY 4.0. See [LICENSE](LICENSE).
+
+## Lean 4.19.0
+
+The connectivity space bound, the main result, is not fully proved in Lean. It is proved there only under one hypothesis, the communication lower bound for unique disjointness that the paper cites from the literature. The parity bound is proved in Lean without such a hypothesis, for a finite list of equally likely public coin choices: at error at most one third, n ≤ 2160pS for every n ≥ 1440, where S is the space in bits and p the number of passes.
+
+For all n ≥ 15 and every input of ⌊n/15⌋ columns, Lean also proves the construction: complete neighbor lists, fixed endpoints, the path and triangle decomposition, a unit interval representation and both decision reductions.
+
+Run `sh check.sh` from this directory with the pinned toolchain. See [STATUS.md](STATUS.md) for the theorem names, assumptions and limits.
