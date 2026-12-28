@@ -2,7 +2,7 @@ import Example
 
 namespace StreamGraph
 
-/- The exact remaining external input for connectivity. A deterministic
+/- The communication statement proved in Unconditional.lean. A deterministic
 three-player protocol sends an S-bit message after each turn. The next
 player sees a public pass number, the preceding message and only its
 own two strings. Restricting a communication lower bound to these

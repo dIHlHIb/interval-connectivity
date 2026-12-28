@@ -1,35 +1,37 @@
-# Connectivity in adjacency-list streams of unit interval graphs
+# Connectivity and diameter in adjacency-list streams of unit interval graphs
 
-GitHub user dIHlHIb
+dIHlHIb
 
-[Oostveen and van Leeuwen](https://arxiv.org/pdf/2207.04872v2#page=36) ask about interval graphs when each vertex arrives with all its neighbors. [Kallaugher et al.](https://doi.org/10.1145/3294052.3319706) already encode a three-way intersection as a triangle. Here the rest of the graph becomes a single path.
+Each pass presents every vertex with its full neighbor list in the same arbitrary order. The algorithm sees both ends of every edge. No interval coordinates are supplied. [Oostveen and van Leeuwen, §7, p. 2924](https://research-portal.uu.nl/ws/files/239104719/s00453-024-01246-z.pdf#page=41) ask for algorithms or lower bounds for these problems on interval graphs. Both lower bounds below hold on unit interval graphs with error at most 1/3 on each input.
 
-The [paper](paper.pdf) proves a space lower bound of Ω(√n / p) bits for p passes with error at most 1/3. The only alternatives are a path and a shorter path plus one triangle. On the wider family allowing any number of triangles, component-count parity requires Ω(n / p) bits.
+## Diameter
 
-## Reproduce the finite checks
+The [diameter note](diameter/PROOF.md) proves **Ω(n/p) bits** for exact diameter in p passes, even on connected graphs of maximum degree three with labels in proper interval order. Parity and testing against a supplied threshold each have the same lower bound. A fixed permutation of the lists suffices.
 
-Run from this directory with Python 3.8 or later. No packages, network or downloads are needed.
+For connected unit interval graphs **with that label order**, the simple two-bit table uses the degree bound as well. A second algorithm uses a unary histogram and drops the degree restriction. Both take O(⌈n/p⌉ + log n) bits. For exact output from the final state this is tight for every p. If the lists themselves arrive in increasing label order with these labels, one pass and O(log n) bits suffice. The arbitrary-label case retains the lower bound.
+
+[Lean coverage for diameter](diameter/LEAN.md) includes the walk proof, the two batches, and the exact and parity memory bounds for finite uniform public coins. The geometry, threshold communication argument and upper algorithms are covered by hand.
+
+## Connectivity
+
+The [paper](paper.pdf) and [TeX source](paper.tex) prove **Ω(√n/p) bits** with no geometric order given. The alternatives are a path and a shorter path plus one triangle. [Kallaugher et al.](https://doi.org/10.1145/3294052.3319706) already encode a three-way intersection as a triangle. Here all remaining vertices form a single path. On the wider family allowing any number of triangles, component-count parity needs Ω(n/p) bits. The exact space for connectivity remains open here.
+
+The [connectivity Lean development](STATUS.md) proves both space lower bounds for finite uniform public coins, including repeated outcomes. [StreamGraph.connectivityLower](lean/Unconditional.lean) proves n ≤ C(pS)² for an absolute constant C, with S the number of bits. Its proof includes a randomized three-party communication lower bound for zero versus one intersection, for the protocols that arise from streaming: the players speak in a fixed cycle, and each sees only the preceding S-bit message and its own two strings. Lean does not state the bound for general protocols, where every player sees all earlier messages; the paper cites Sherstov for that. The Lean development uses the same construction as the paper and its own finite proof of this restricted communication bound.
+
+## Check everything
+
+From this directory, with Python 3.8 or newer, a POSIX shell and **Lean 4.19.0** already on PATH, run
 
 ```sh
-python3 -B check.py
+sh check.sh
 ```
 
-The script constructs full lists using only each player's view. It checks degrees, reciprocity, fixed endpoints and every edge and nonedge in a reconstructed equal-length interval model. Across all ordered columns of lengths one through four, padding ranges over 0–14 at lengths one and two, then 0, 1 and 14. Expect 14,904 streams, with counts 9,072, 4,782, 960, 87 and 3 for zero through four triangles respectively.
+The command runs the Python tests, builds all Lean modules one at a time in a fresh directory, audits the printed axiom dependencies and checks that four false changes are rejected. It needs no network or external packages. Success ends in `PASS`. It does not typeset the paper.
 
-## Limits
+The connectivity test covers 14,904 streams, with 9,072, 4,782, 960, 87 and 3 examples for zero through four triangles, respectively. The diameter tests include 5,460 unpadded pairs, 1,008 combinations of pairs and padding with an independent all-pairs check, and two ordered algorithms.
 
-No interval representation or geometric ordering is supplied. The parity result does not imply a linear bound for connectivity. No matching algorithm is given, so the exact space for connectivity stays open. Oostveen and van Leeuwen also ask about diameter, which is not treated here. The program tests the construction on small instances. The [proof](paper.tex) handles arbitrary lengths and uses a published communication lower bound. The literature search was short, and the 2025 Utrecht thesis of J. J. Oostveen could not be accessed, so priority is not claimed.
+## Authorship, review and licensing
 
-## Review and licensing
+The sole author is dIHlHIb. AI systems produced the proofs, programs and text and performed the checks. There has been no human review. No claim of priority is made. See the [source notes](diameter/SOURCES.md) for the limits of the literature search.
 
-The proofs, programs and text were produced with heavy use of AI systems. Two independent AI reviews re-derived the proofs. The first also revised the text, and the second edited only this file and the citation metadata. No human expert or journal has reviewed this work.
-
-The code is under MIT and the text under CC BY 4.0. See [LICENSE](LICENSE).
-
-## Lean 4.19.0
-
-The connectivity space bound, the main result, is not fully proved in Lean. It is proved there only under one hypothesis, the communication lower bound for unique disjointness that the paper cites from the literature. The parity bound is proved in Lean without such a hypothesis, for a finite list of equally likely public coin choices: at error at most one third, n ≤ 2160pS for every n ≥ 1440, where S is the space in bits and p the number of passes.
-
-For all n ≥ 15 and every input of ⌊n/15⌋ columns, Lean also proves the construction: complete neighbor lists, fixed endpoints, the path and triangle decomposition, a unit interval representation and both decision reductions.
-
-Run `sh check.sh` from this directory with the pinned toolchain. See [STATUS.md](STATUS.md) for the theorem names, assumptions and limits.
+Code is under MIT and original text under CC BY 4.0. See [LICENSE](LICENSE).
